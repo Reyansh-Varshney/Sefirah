@@ -1,3 +1,14 @@
+# Sefirah TEL
+
+A Windows ARM64 fork of [Sefirah](https://github.com/shrimqy/Sefirah), maintained by **Reyansh Varshney**. Sefirah and its Android companion are developed by shrimqy and contributors. The fork retains the upstream GPLv3 license.
+
+- Open Windows TEL links in the dialer and review the number before calling. To dial immediately, enable that option in the Calls page.
+- Paste a number or TEL link into the dialer, save favorites, or open the dialer from the tray or with Ctrl+Shift+D inside the app.
+- Return a call or compose an SMS from call history.
+- Export or import general and paired-phone preferences from About.
+
+The Store badge below points to the original Sefirah release.
+
 <p align="center">
   <img alt="Hero image" src="./.github/readme-images/Readme-Hero.png" />
 </p>

@@ -12,6 +12,6 @@ public sealed class PhoneLineService : IPhoneLineService
 
     public Task RefreshStateAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public Task DialAsync(string phoneNumber, CancellationToken cancellationToken = default) =>
-        Task.CompletedTask;
+    public Task<bool> DialAsync(string phoneNumber, CancellationToken cancellationToken = default) =>
+        Task.FromResult(false);
 }

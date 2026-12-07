@@ -185,25 +185,26 @@ public sealed class PhoneLineService(
         }
     }
 
-    public async Task DialAsync(string phoneNumber, CancellationToken cancellationToken = default)
+    public async Task<bool> DialAsync(string phoneNumber, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(ActiveTransportId) || ActiveDevice is null)
-            return;
+            return false;
 
         var line = FindLineByTransport(ActiveTransportId);
         if (line is null)
         {
             logger.Debug($"No dialable line for transport {ActiveTransportId}");
-            return;
+            return false;
         }
 
+        bool callStarted = false;
         try
         {
             if (!supportsCallControl)
             {
                 // contract v5
                 line.Dial(phoneNumber, phoneNumber);
-                return;
+                return true;
             }
 
             var result = await line.DialWithResultAsync(phoneNumber, phoneNumber);
@@ -212,9 +213,10 @@ public sealed class PhoneLineService(
             if (phoneCall is null)
             {
                 logger.Warn($"DialWithResultAsync succeeded but returned null call for {phoneNumber}");
-                return;
+                return false;
             }
 
+            callStarted = true;
             await phoneCall.ChangeAudioDeviceAsync(PhoneCallAudioDevice.LocalDevice);
             CallStateChanged?.Invoke(this, new PhoneCall(phoneCall, ActiveTransportId));
         }
@@ -222,6 +224,7 @@ public sealed class PhoneLineService(
         {
             logger.Error("DialAsync failed", ex);
         }
+        return callStarted;
     }
 
     private async void OnActiveDeviceChanged(object? sender, PairedDevice? device)

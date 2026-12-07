@@ -26,11 +26,11 @@
     xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
     IgnorableNamespaces="uap rescap rescap5 uap3 uap13 desktop2 desktop3 desktop4 desktop6 desktop7 cloudfiles cloudfiles2 mp">
     
-        <Identity  Version="3.2.0.0" Name="shrimqy.Seki-PhoneLink" Publisher="CN=BEC0F2AA-07EB-4762-A2FE-13550AF289A5"/>
+        <Identity  Version="3.2.2.0" Name="Sefirah.LocalTel" Publisher="CN=Sefirah Local Tel"/>
     
     <Properties >
-        <DisplayName>Sefirah</DisplayName>
-        <PublisherDisplayName>shrimqy</PublisherDisplayName>
+        <DisplayName>Sefirah TEL</DisplayName>
+        <PublisherDisplayName>Reyansh Varshney</PublisherDisplayName>
         <Logo>Assets\AppTiles\StoreLogo.png</Logo>
     </Properties >
 
@@ -47,7 +47,7 @@
         <Application Id="App"
             Executable="$targetnametoken$.exe"
             EntryPoint="$targetentrypoint$">
-            <uap:VisualElements  DisplayName="Sefirah" Description="Connect and sync with your android devices." BackgroundColor="transparent"
+            <uap:VisualElements  DisplayName="Sefirah TEL" Description="Connect and sync with your android devices." BackgroundColor="transparent"
 			  Square150x150Logo="Assets\AppTiles\Square150x150Logo.png"
 			  Square44x44Logo="Assets\AppTiles\Square44x44Logo.png">
                 <uap:DefaultTile Wide310x150Logo="Assets\AppTiles\Wide310x150Logo.png"  Square71x71Logo="Assets\AppTiles\SmallTile.png" Square310x310Logo="Assets\AppTiles\LargeTile.png">
@@ -62,7 +62,12 @@
             <Extensions>
                 <uap:Extension Category="windows.protocol">
                     <uap:Protocol Name="sefirah">
-                        <uap:DisplayName>Sefirah</uap:DisplayName>
+                        <uap:DisplayName>Sefirah TEL</uap:DisplayName>
+                    </uap:Protocol>
+                </uap:Extension>
+                <uap:Extension Category="windows.protocol">
+                    <uap:Protocol Name="tel">
+                        <uap:DisplayName>Sefirah TEL</uap:DisplayName>
                     </uap:Protocol>
                 </uap:Extension>
                 <uap:Extension Category="windows.shareTarget">
@@ -77,7 +82,7 @@
                     <uap5:StartupTask
                     TaskId="8B5D3E3F-9B69-4E8A-A9F7-BFCA793B9AF0"
                     Enabled="false"
-                    DisplayName="Sefirah" />
+                    DisplayName="Sefirah TEL" />
                 </uap5:Extension>
                 <uap13:Extension Category="windows.phoneCallActivation" />
                 <cloudfiles:Extension Category="windows.cloudFiles">
@@ -88,26 +93,26 @@
                         <cloudfiles:ExtendedPropertyHandler Clsid="20000000-0000-0000-0000-000000000001"/>
                         <cloudfiles:BannersHandler Clsid="20000000-0000-0000-0000-000000000001"/>
                         <cloudfiles:CloudFilesContextMenus>
-                            <cloudfiles:Verb Id="Sync" Clsid="942952b6-3bdc-4e50-8fe2-8d2d869ca70f"/>
-                            <cloudfiles:Verb Id="Download" Clsid="9e2e55ac-bcb2-432f-b29a-d2c6fbbc244b"/>
+                            <cloudfiles:Verb Id="Sync" Clsid="93f45f9e-3b77-4bbb-b0d0-1813bffbee32"/>
+                            <cloudfiles:Verb Id="Download" Clsid="ce3347ef-160e-4164-bf07-6708ea6952b6"/>
                         </cloudfiles:CloudFilesContextMenus>
                         <cloudfiles:ContentUriSource Clsid="20000000-0000-0000-0000-000000000001"/>
                         <!--<cloudfiles2:StorageProviderStatusUISourceFactory Clsid="d3252227-1396-40a5-bfe9-1fcc49333ab3"/>-->
                     </cloudfiles:CloudFiles>
                 </cloudfiles:Extension>
                 <desktop:Extension Category="windows.toastNotificationActivation">
-                    <desktop:ToastNotificationActivation ToastActivatorCLSID="2b6c1f58-0e8d-4c66-9bff-d6d2c58e52b6" />
+                    <desktop:ToastNotificationActivation ToastActivatorCLSID="534ea049-3e99-4adb-b299-888b6c47e1f4" />
                 </desktop:Extension>
                 <com:Extension Category="windows.comServer">
                     <com:ComServer>
-                        <com:ExeServer Executable="Sefirah.exe" DisplayName="Sefirah" Arguments="----AppNotificationActivated:">
-                            <com:Class Id="2b6c1f58-0e8d-4c66-9bff-d6d2c58e52b6" />
+                        <com:ExeServer Executable="Sefirah.exe" DisplayName="Sefirah TEL" Arguments="----AppNotificationActivated:">
+                            <com:Class Id="534ea049-3e99-4adb-b299-888b6c47e1f4" />
                         </com:ExeServer>
                         <com:ExeServer DisplayName="Sync Command Handler" Executable="$targetnametoken$.exe">
-                            <com:Class Id="942952b6-3bdc-4e50-8fe2-8d2d869ca70f"/>
+                            <com:Class Id="93f45f9e-3b77-4bbb-b0d0-1813bffbee32"/>
                         </com:ExeServer>
                         <com:ExeServer DisplayName="Download Command Handler" Executable="$targetnametoken$.exe">
-                            <com:Class Id="9e2e55ac-bcb2-432f-b29a-d2c6fbbc244b"/>
+                            <com:Class Id="ce3347ef-160e-4164-bf07-6708ea6952b6"/>
                         </com:ExeServer>
                     </com:ComServer>
                 </com:Extension>

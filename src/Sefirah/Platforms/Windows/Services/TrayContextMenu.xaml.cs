@@ -8,6 +8,12 @@ public sealed partial class TrayContextMenu : DesktopMenuFlyout
     {
         InitializeComponent();
         ShowHideItem.Click += (_, _) => onShowHide();
+        DialerItem.Click += (_, _) =>
+        {
+            App.ShowMainWindow();
+            if (App.MainWindow.Content is Frame { Content: Sefirah.Views.MainPage page })
+                page.OpenDialer();
+        };
         ExitItem.Click += (_, _) => onExit();
     }
 }

@@ -129,6 +129,15 @@ public sealed partial class MainPage : Page
 
     private void MainNavigationView_Loaded(object sender, RoutedEventArgs e)
     {
+#if WINDOWS
+        if (App.TakePendingDialNumber() is { } pendingNumber)
+        {
+            OpenDialer(pendingNumber);
+            return;
+        }
+#endif
+        if (ContentFrame.Content is CallsPage) return;
+
         var savedPage = ApplicationData.Current.LocalSettings.Values[Constants.LocalSettings.MainNavigationSelection] as string;
         var page = ViewModel.Device is not null && savedPage is not null && Pages.ContainsKey(savedPage)
             ? savedPage
@@ -161,6 +170,24 @@ public sealed partial class MainPage : Page
             "Settings" => MainNavigationView.SettingsItem,
             _ => MainNavigationView.SelectedItem
         };
+    }
+
+    private void OpenDialerShortcut_Invoked(
+        Microsoft.UI.Xaml.Input.KeyboardAccelerator sender,
+        Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
+    {
+        OpenDialer();
+        args.Handled = true;
+    }
+
+    public void OpenDialer(string? number = null)
+    {
+        NavigateToPage("Calls");
+        if (ContentFrame.Content is not CallsPage)
+            ContentFrame.Navigate(typeof(CallsPage));
+
+        if (ContentFrame.Content is CallsPage callsPage)
+            callsPage.OpenDialer(number);
     }
 
     private void DiscoveredDeviceButton_Click(object sender, RoutedEventArgs e)

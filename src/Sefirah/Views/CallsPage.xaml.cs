@@ -1,6 +1,8 @@
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Input;
 using Sefirah.Data.Models;
+using Sefirah.Helpers;
+using Windows.ApplicationModel.DataTransfer;
 using Sefirah.ViewModels;
 using Windows.System;
 using Windows.UI.Core;
@@ -20,6 +22,7 @@ public sealed partial class CallsPage : Page
         Loaded += (_, _) =>
         {
             UpdatePaneLayout();
+            DirectDialOption.IsChecked = ApplicationData.Current.LocalSettings.Values["DialTelLinksImmediately"] is true;
             HookWindowKeys(true);
         };
         Unloaded += (_, _) => HookWindowKeys(false);
@@ -75,8 +78,94 @@ public sealed partial class CallsPage : Page
         UpdatePaneLayout();
     }
 
-    private void Window_KeyDown(object sender, KeyRoutedEventArgs e)
+    public void OpenDialer(string? number)
     {
+        if (number is not null)
+            ViewModel.PhoneNumber = number;
+
+        _showDialer = true;
+        UpdatePaneLayout();
+    }
+
+    private void DirectDialOption_Click(object sender, RoutedEventArgs e) =>
+        ApplicationData.Current.LocalSettings.Values["DialTelLinksImmediately"] = DirectDialOption.IsChecked;
+
+    private string? FavoritesKey => ViewModel.ActiveDevice is { } device ? $"DialFavorites:{device.Id}" : null;
+
+    private SortedDictionary<string, string> GetFavorites(string key) =>
+        ApplicationData.Current.LocalSettings.Values[key] is string value
+            ? JsonSerializer.Deserialize<SortedDictionary<string, string>>(value) ?? new()
+            : new();
+
+    private void CallingOptions_Opening(object sender, object e)
+    {
+        FavoritesMenu.Items.Clear();
+        var key = FavoritesKey;
+        var favorites = key is null ? new SortedDictionary<string, string>() : GetFavorites(key);
+        foreach (var (number, name) in favorites)
+        {
+            var item = new MenuFlyoutItem { Text = name == number ? number : $"{name} ({number})" };
+            item.Click += (_, _) => OpenDialer(number);
+            FavoritesMenu.Items.Add(item);
+        }
+
+        FavoritesMenu.IsEnabled = favorites.Count > 0;
+        var currentNumber = DialNumber.Parse(ViewModel.PhoneNumber);
+        ToggleFavorite.IsEnabled = key is not null && currentNumber is not null;
+        ToggleFavorite.Text = currentNumber is not null && favorites.ContainsKey(currentNumber)
+            ? "Remove from favorites"
+            : "Save to favorites";
+    }
+
+    private void ToggleFavorite_Click(object sender, RoutedEventArgs e)
+    {
+        if (FavoritesKey is not { } key || DialNumber.Parse(ViewModel.PhoneNumber) is not { } number)
+            return;
+
+        var favorites = GetFavorites(key);
+        if (!favorites.Remove(number))
+            favorites[number] = ViewModel.DialContact?.DisplayName ?? number;
+        ApplicationData.Current.LocalSettings.Values[key] = JsonSerializer.Serialize(favorites);
+    }
+
+    private async Task PastePhoneNumberAsync()
+    {
+        try
+        {
+            var clipboard = Clipboard.GetContent();
+            var number = clipboard.Contains(StandardDataFormats.Text)
+                ? DialNumber.Parse(await clipboard.GetTextAsync())
+                : null;
+
+            OpenDialer(number);
+            if (number is null)
+                ViewModel.DialFeedback = "The clipboard does not contain a valid phone number.";
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            ViewModel.DialFeedback = "The clipboard could not be read.";
+        }
+    }
+
+    private async void PasteNumber_Click(object sender, RoutedEventArgs e) => await PastePhoneNumberAsync();
+
+    private async void BluetoothSettings_Click(object sender, RoutedEventArgs e) =>
+        await Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth"));
+
+    private async void Window_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.OriginalSource is TextBox) return;
+        if (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(CoreVirtualKeyStates.Down))
+        {
+            if (e.Key == VirtualKey.V)
+            {
+                e.Handled = true;
+                await PastePhoneNumberAsync();
+            }
+
+            return;
+        }
+
         if (e.Key is VirtualKey.Back)
         {
             ViewModel.RemoveLastDialDigitCommand.Execute(null);
@@ -189,6 +278,19 @@ public sealed partial class CallsPage : Page
             return;
         }
         await ViewModel.DialSelectedCallLogAsync(callLog);
+    }
+
+    private void CallLogItemReply_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: CallLog callLog } ||
+            DialNumber.Parse(callLog.CallContact.Address) is null ||
+            App.MainWindow.Content is not Frame { Content: MainPage page })
+            return;
+
+        var messages = Ioc.Default.GetRequiredService<MessagesViewModel>();
+        page.NavigateToPage("Messages");
+        messages.StartNewConversation();
+        messages.AddAddress(callLog.CallContact);
     }
 
     private void DialZeroButton_Click(object sender, RoutedEventArgs e)

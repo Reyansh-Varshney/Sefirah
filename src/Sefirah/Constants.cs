@@ -52,7 +52,7 @@ public static class Constants
     {
         public static readonly string DownloadsPath = GetDownloadsPath();
         public static readonly string UserProfilePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        public static readonly string DefaultRemoteDevicePath = Path.Combine(UserProfilePath, "RemoteDevices");
+        public static readonly string DefaultRemoteDevicePath = Path.Combine(UserProfilePath, "Sefirah TEL Remote Devices");
         private static string GetDownloadsPath()
         {
             string homePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

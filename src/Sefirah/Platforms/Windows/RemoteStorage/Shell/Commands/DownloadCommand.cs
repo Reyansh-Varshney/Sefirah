@@ -10,7 +10,7 @@ using FileAttributes = System.IO.FileAttributes;
 
 namespace Sefirah.Platforms.Windows.RemoteStorage.Shell.Commands;
 
-[ComVisible(true), Guid("9e2e55ac-bcb2-432f-b29a-d2c6fbbc244b")]
+[ComVisible(true), Guid("ce3347ef-160e-4164-bf07-6708ea6952b6")]
 public class DownloadCommand(
     ShellCommandRouter router,
     ILogger logger) : IExplorerCommand, IExplorerCommandState, IObjectWithSite

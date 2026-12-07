@@ -76,8 +76,6 @@ public partial class App : Application
                 ApplicationData.Current.LocalSettings.Values["isStartupRegistered"] = true;
             }
 
-            if (appActivationArguments.Data is ProtocolActivatedEventArgs protocolArgs)
-                HandleProtocolActivationArgs(protocolArgs);
 #endif
             HookEventsForWindow();
             _ = Ioc.Default.GetRequiredService<ISystemTrayService>();
@@ -138,6 +136,11 @@ public partial class App : Application
                 // Navigate to main page
                 rootFrame.Navigate(typeof(MainPage), null, new SuppressNavigationTransitionInfo());
             }
+#if WINDOWS
+            activationReady.TrySetResult();
+            if (appActivationArguments.Data is ProtocolActivatedEventArgs protocolArgs)
+                await HandleProtocolActivationAsync(protocolArgs);
+#endif
         }
     }
 
@@ -173,15 +176,68 @@ public partial class App : Application
     /// <summary>
     /// Gets invoked when the application is activated.
     /// </summary>
-    public async Task OnActivatedAsync(AppActivationArguments activatedEventArgs)
+    public static async Task OnActivatedAsync(AppActivationArguments activatedEventArgs)
     {
         // InitializeApplication accesses UI, needs to be called on UI thread
+        await activationReady.Task;
         await MainWindow.DispatcherQueue.EnqueueAsync(() => InitializeApplicationAsync(activatedEventArgs));
     }
 
-    /// <summary>Parses sefirah://&lt;package&gt; and launches scrcpy for that package.</summary>
-    private static async void HandleProtocolActivationArgs(ProtocolActivatedEventArgs protocolArgs)
+    private static readonly TaskCompletionSource activationReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private static ContentDialog? dialError;
+    private static string? pendingDialNumber;
+
+    internal static string? TakePendingDialNumber()
     {
+        var number = pendingDialNumber;
+        pendingDialNumber = null;
+        return number;
+    }
+
+    private static async Task HandleProtocolActivationAsync(ProtocolActivatedEventArgs protocolArgs)
+    {
+        var uri = protocolArgs.Uri;
+        if (uri.Scheme.Equals("tel", StringComparison.OrdinalIgnoreCase))
+        {
+            var number = DialNumber.Parse(uri.OriginalString);
+            if (number is null) return;
+
+            ShowMainWindow();
+            if (ApplicationData.Current.LocalSettings.Values["DialTelLinksImmediately"] is not true)
+            {
+                if (MainWindow.Content is Frame { Content: MainPage page })
+                    page.OpenDialer(number);
+                else
+                    pendingDialNumber = number;
+                return;
+            }
+
+            var lines = Ioc.Default.GetRequiredService<IPhoneLineService>();
+            var devices = Ioc.Default.GetRequiredService<IDeviceManager>();
+            var deviceId = devices.ActiveDevice?.Id;
+            // Bluetooth enumeration continues in the background after app startup.
+            for (int i = 0; i < 20 && deviceId != null && devices.ActiveDevice?.Id == deviceId &&
+                lines.LineStatus == CallingLineStatus.NotLinked; i++)
+                await Task.Delay(250);
+
+            bool started = deviceId != null && devices.ActiveDevice?.Id == deviceId &&
+                await lines.DialAsync(number);
+            if (!started && dialError is null)
+            {
+                dialError = new ContentDialog
+                {
+                    XamlRoot = MainWindow.Content.XamlRoot,
+                    Title = "Couldn't start the call",
+                    Content = "Check that your phone is connected and Bluetooth calling is enabled, then try again.",
+                    CloseButtonText = "Close"
+                };
+                try { await dialError.ShowAsync(); }
+                finally { dialError = null; }
+            }
+            return;
+        }
+
+        if (!uri.Scheme.Equals("sefirah", StringComparison.OrdinalIgnoreCase)) return;
         var package = protocolArgs.Uri.Host;
         if (string.IsNullOrEmpty(package)) return;
         var screenMirror = Ioc.Default.GetRequiredService<IScreenMirrorService>();
@@ -195,7 +251,7 @@ public partial class App : Application
             switch (activatedEventArgs.Data)
             {
                 case ProtocolActivatedEventArgs protocolArgs:
-                    HandleProtocolActivationArgs(protocolArgs);
+                    await HandleProtocolActivationAsync(protocolArgs);
                     break;
                 case ShareTargetActivatedEventArgs shareArgs:
                     MainWindow.AppWindow.Show();
@@ -220,9 +276,6 @@ public partial class App : Application
 
     private void HookEventsForWindow()
     {
-#if WINDOWS
-        MainWindow.Activated += Window_Activated;
-#endif
         MainWindow.Closed += Window_Closed;
     }
 
@@ -284,15 +337,6 @@ public partial class App : Application
     }
 
 #if WINDOWS
-    private void Window_Activated(object sender, WindowActivatedEventArgs args)
-    {
-        if (args.WindowActivationState is WindowActivationState.CodeActivated ||
-            args.WindowActivationState is WindowActivationState.PointerActivated)
-            return;
-
-        ApplicationData.Current.LocalSettings.Values["INSTANCE_ACTIVE"] = -Environment.ProcessId;
-    }
-
     public static async Task HandleShareTargetActivation(ShareTargetActivatedEventArgs args)
     {
         var shareOperation = args.ShareOperation;

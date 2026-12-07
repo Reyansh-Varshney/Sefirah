@@ -6,6 +6,7 @@
     xmlns:helpers="using:Sefirah.Helpers">
 
     <MenuFlyoutItem x:Name="ShowHideItem" Text="{helpers:ResourceString Name=ShowHideWindow}" />
+    <MenuFlyoutItem x:Name="DialerItem" Text="Open dialer" />
     <MenuFlyoutSeparator />
     <MenuFlyoutItem x:Name="ExitItem" Text="{helpers:ResourceString Name=Exit}" />
 

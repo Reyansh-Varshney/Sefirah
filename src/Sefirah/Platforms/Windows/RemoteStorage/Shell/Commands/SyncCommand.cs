@@ -11,7 +11,7 @@ using static Vanara.PInvoke.ShlwApi;
 namespace Sefirah.Platforms.Windows.RemoteStorage.Shell.Commands;
 
 
-[ComVisible(true), Guid("942952b6-3bdc-4e50-8fe2-8d2d869ca70f")]
+[ComVisible(true), Guid("93f45f9e-3b77-4bbb-b0d0-1813bffbee32")]
 public class SyncCommand(
     ShellCommandRouter router,
     ILogger logger) : IExplorerCommand, IExplorerCommandState, IObjectWithSite

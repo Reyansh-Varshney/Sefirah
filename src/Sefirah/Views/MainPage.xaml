@@ -16,6 +16,10 @@
     mc:Ignorable="d not_win"
     x:Name="PageRoot">
 
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="D" Modifiers="Control,Shift" Invoked="OpenDialerShortcut_Invoked" />
+    </Page.KeyboardAccelerators>
+
     <Page.Resources>
         <wctconverters:BoolToObjectConverter x:Key="BoolToConnectionButtonTextConverter"
             FalseValue="{helpers:ResourceString Name=Disconnected/Text}"

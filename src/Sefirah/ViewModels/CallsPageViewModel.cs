@@ -2,6 +2,7 @@ using CommunityToolkit.WinUI;
 using Sefirah.Data.AppDatabase.Repository;
 using Sefirah.Data.Models;
 using Sefirah.Dialogs;
+using Sefirah.Helpers;
 
 namespace Sefirah.ViewModels;
 
@@ -20,6 +21,18 @@ public sealed partial class CallsPageViewModel : BaseViewModel
     #region Properties
 
     public PairedDevice? ActiveDevice => deviceManager.ActiveDevice;
+    public string CallingStatus => ActiveDevice is null ? "Pair a phone to place calls" : phoneLineService.LineStatus switch
+    {
+        CallingLineStatus.Ready => $"Calling from {ActiveDevice.Name}",
+        CallingLineStatus.NotSupported => "Bluetooth calling is unavailable on this PC",
+        CallingLineStatus.BluetoothAdapterNotFound => "Bluetooth adapter unavailable",
+        CallingLineStatus.BluetoothAdapterOff => "Bluetooth is off",
+        CallingLineStatus.RegistrationAccessDenied => "Another app may be using the Bluetooth calling line",
+        CallingLineStatus.DeviceNotPaired => "Pair your phone over Bluetooth",
+        CallingLineStatus.TransportMissing => "The phone’s Bluetooth calling line is unavailable",
+        _ => "Waiting for the Bluetooth calling line"
+    };
+
     public bool ShowCallLogEmpty => !IsLoadingCallLogs && CallLogs.Count == 0;
     public bool ShowCallLogList => !IsLoadingCallLogs && CallLogs.Count > 0;
 
@@ -44,15 +57,19 @@ public sealed partial class CallsPageViewModel : BaseViewModel
     [ObservableProperty] 
     public partial string PhoneNumber { get; set; }
 
+    [ObservableProperty]
+    public partial string? DialFeedback { get; set; }
+
     partial void OnPhoneNumberChanged(string oldValue, string newValue)
     {
-        if (string.IsNullOrEmpty(newValue))
+        DialFeedback = null;
+        if (string.IsNullOrEmpty(newValue) || ActiveDevice is not { } device)
         {
             DialContact = null;
             return;
         }
         
-        DialContact = contactRepository.LookupContact(ActiveDevice!.Id, newValue);
+        DialContact = contactRepository.LookupContact(device.Id, newValue);
     }
 
     [ObservableProperty]
@@ -101,6 +118,7 @@ public sealed partial class CallsPageViewModel : BaseViewModel
         {
             LoadCallLogs();
             ClearDialContactVisual();
+            ApplyCallingLineStatus(phoneLineService.LineStatus);
         });
     }
 
@@ -168,7 +186,7 @@ public sealed partial class CallsPageViewModel : BaseViewModel
 
     private void ApplyCallingLineStatus(CallingLineStatus status)
     {
-        if (ActiveDevice is null) return;
+        OnPropertyChanged(nameof(CallingStatus));
 
         ShowBluetoothEnablePanel = false;
         ShowBluetoothAdapterNotFoundPanel = false;
@@ -176,6 +194,8 @@ public sealed partial class CallsPageViewModel : BaseViewModel
         ShowDialer = false;
         IsCallingSetupError = false;
         ShowCallingUnsupportedPanel = false;
+
+        if (ActiveDevice is null) return;
 
         switch (status)
         {
@@ -243,7 +263,16 @@ public sealed partial class CallsPageViewModel : BaseViewModel
 
     public async Task DialAsync()
     {
-        await phoneLineService.DialAsync(PhoneNumber);
+        var number = DialNumber.Parse(PhoneNumber);
+        if (number is null)
+        {
+            DialFeedback = "Enter a phone number first.";
+            return;
+        }
+
+        DialFeedback = await phoneLineService.DialAsync(number)
+            ? null
+            : "Call could not start. Check Bluetooth calling and try again.";
     }
 
     public void ToggleSelectingCallLog(CallLog callLog)

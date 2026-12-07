@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="Sefirah.Views.CallsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -167,10 +167,18 @@
                                         Width="36"
                                         Height="36"
                                         CornerRadius="18"
+                                        AutomationProperties.Name="Call back"
+                                        ToolTipService.ToolTip="Call back"
                                         Click="CallLogItemCallButton_Click"
                                         Tag="{x:Bind}"
                                         Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                         <FontIcon Glyph="&#xE717;" FontSize="14"/>
+                                    </Button>
+                                    <Button Width="36" Height="36" CornerRadius="18"
+                                        AutomationProperties.Name="Reply by SMS" ToolTipService.ToolTip="Reply by SMS"
+                                        Click="CallLogItemReply_Click" Tag="{x:Bind}"
+                                        Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <FontIcon Glyph="&#xE715;" FontSize="14" />
                                     </Button>
                                 </StackPanel>
                             </Grid>
@@ -203,6 +211,25 @@
                 Canvas.ZIndex="1">
                 <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE76B;" />
             </Button>
+            <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Canvas.ZIndex="1"
+                    Content="Calling options" AutomationProperties.Name="Calling options">
+                <Button.Flyout>
+                    <MenuFlyout Opening="CallingOptions_Opening">
+                        <MenuFlyoutSubItem x:Name="FavoritesMenu" Text="Favorites" />
+                        <MenuFlyoutItem x:Name="ToggleFavorite" Click="ToggleFavorite_Click" />
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem Text="Paste phone number" Click="PasteNumber_Click" />
+                        <ToggleMenuFlyoutItem x:Name="DirectDialOption" Text="Dial TEL links immediately" Click="DirectDialOption_Click" />
+                        <MenuFlyoutItem Text="Retry Bluetooth calling" Click="RetryCallingSetupButton_Click" />
+                        <MenuFlyoutItem Text="Open Bluetooth settings" Click="BluetoothSettings_Click" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+            <StackPanel VerticalAlignment="Bottom" Margin="12" Spacing="4" Canvas.ZIndex="1" IsHitTestVisible="False">
+                <TextBlock Text="{Binding PhoneNumber}" HorizontalAlignment="Center" Visibility="{x:Bind ViewModel.ShowDialer, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                <TextBlock Text="{x:Bind ViewModel.CallingStatus, Mode=OneWay}" TextWrapping="Wrap" HorizontalAlignment="Center" />
+                <TextBlock Text="{x:Bind ViewModel.DialFeedback, Mode=OneWay}" TextWrapping="Wrap" HorizontalAlignment="Center" />
+            </StackPanel>
             <TextBlock
                 Text="{helpers:ResourceString Name=BluetoothCallingUnsupported}"
                 TextWrapping="Wrap"
@@ -418,6 +445,11 @@
                             <ColumnDefinition Width="72"/>
                             <ColumnDefinition Width="72"/>
                         </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Click="PasteNumber_Click"
+                            Width="48" Height="48" CornerRadius="24" HorizontalAlignment="Center"
+                            AutomationProperties.Name="Paste phone number" ToolTipService.ToolTip="Paste phone number (Ctrl+V)">
+                            <FontIcon Glyph="&#xE77F;" FontSize="16" />
+                        </Button>
                         <Button
                             Grid.Column="1"
                             Click="DialButton_Click"

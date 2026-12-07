@@ -12,5 +12,5 @@ public interface IPhoneLineService
 
     Task RefreshStateAsync(CancellationToken cancellationToken = default);
 
-    Task DialAsync(string phoneNumber, CancellationToken cancellationToken = default);
+    Task<bool> DialAsync(string phoneNumber, CancellationToken cancellationToken = default);
 }

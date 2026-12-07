@@ -49,6 +49,17 @@
                 </Button>
             </wuc:SettingsCard>
 
+            <wuc:SettingsCard Header="Fork maintainer" Description="Reyansh Varshney" />
+            <wuc:SettingsCard Header="Original project" Description="Sefirah by shrimqy and contributors" />
+
+            <wuc:SettingsCard x:Name="PreferencesCard" Header="Settings backup"
+                Description="Export general and paired-phone preferences">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Export" Click="ExportPreferences_Click" />
+                    <Button Content="Import" Click="ImportPreferences_Click" />
+                </StackPanel>
+            </wuc:SettingsCard>
+
             <!--  Feedback  -->
             <wuc:SettingsExpander Header="{helpers:ResourceString Name=Feedback}">
                 <wuc:SettingsExpander.HeaderIcon>

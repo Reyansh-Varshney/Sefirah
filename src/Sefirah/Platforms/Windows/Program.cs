@@ -15,12 +15,6 @@ internal class Program
         // Initialize the global System.Runtime.InteropServices.ComWrappers instance to use for WinRT
         WinRT.ComWrappersSupport.InitializeComWrappers();
 
-        // Get current process
-        var proc = Process.GetCurrentProcess();
-
-        // Get app activation arguments
-        var activatedArgs = AppInstance.GetCurrent().GetActivatedEventArgs();
-
         // Only the hosted app process has package identity containing ".Hosted."
         var isHostedAppProcess = Package.Current.Id.Name.Contains(".Hosted.", StringComparison.OrdinalIgnoreCase);
 
@@ -30,30 +24,37 @@ internal class Program
             return;
         }
 
-        // Get active process PID
-        var activePid = ApplicationData.Current.LocalSettings.Values.Get("INSTANCE_ACTIVE", -1);
+        var currentInstance = AppInstance.GetCurrent();
+        var activatedArgs = currentInstance.GetActivatedEventArgs();
+        currentInstance.Activated += OnActivated;
 
-        // Get current active PID's instance
-        var instance = AppInstance.FindOrRegisterForKey(activePid.ToString());
+        // A stable key avoids relying on process IDs stored by a previous launch.
+        const string instanceKey = "Sefirah.Main";
+        var instance = AppInstance.FindOrRegisterForKey(instanceKey);
+        for (int attempt = 0; instance is null && attempt < 10; attempt++)
+        {
+            Thread.Sleep(20);
+            instance = AppInstance.FindOrRegisterForKey(instanceKey);
+        }
 
-        // If that instance is not current window's own, the app will redirect to that instance
-        // so that the app would not create more than one window
-        if (!instance.IsCurrent)
+        if (instance is { IsCurrent: false })
         {
             RedirectActivationTo(instance, activatedArgs);
-
-            // End process
             return;
         }
 
-        // Get this current instance
-        var currentInstance = AppInstance.FindOrRegisterForKey((-proc.Id).ToString());
-
-        if (currentInstance.IsCurrent)
-            currentInstance.Activated += OnActivated;
-
-        // Set this current active process's PID
-        ApplicationData.Current.LocalSettings.Values["INSTANCE_ACTIVE"] = -proc.Id;
+        try
+        {
+            Helpers.PreferencesBackup.ApplyScheduled();
+        }
+        catch (Exception ex)
+        {
+            var folder = ApplicationData.Current.LocalFolder.Path;
+            var pending = Path.Combine(folder, "preferences-import.json");
+            if (File.Exists(pending))
+                File.Move(pending, Path.Combine(folder, "preferences-import.failed.json"), overwrite: true);
+            File.WriteAllText(Path.Combine(folder, "preferences-import-error.txt"), ex.Message);
+        }
 
         // Start WinUI
         Application.Start((p) =>
@@ -85,10 +86,7 @@ internal class Program
 
     private static async void OnActivated(object? sender, AppActivationArguments args)
     {
-        if (App.Current is App thisApp)
-        {
-            await thisApp.OnActivatedAsync(args);
-        }
+        await App.OnActivatedAsync(args);
     }
 
     private static void HandleHostedAppLaunch(string[] args)
