@@ -67,7 +67,12 @@ public sealed partial class TrayFlyout : DesktopFlyout
         App.MainWindow.DispatcherQueue.TryEnqueue(() =>
         {
             if (App.MainWindow.Content is Frame { Content: MainPage mainPage })
-                mainPage.NavigateToPage(pageTag);
+            {
+                if (pageTag == "Calls")
+                    mainPage.OpenDialer();
+                else
+                    mainPage.NavigateToPage(pageTag);
+            }
 
             App.ShowMainWindow();
         });

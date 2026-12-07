@@ -5,6 +5,7 @@ A Windows ARM64 fork of [Sefirah](https://github.com/shrimqy/Sefirah), maintaine
 - Open Windows TEL links in the dialer and review the number before calling. To dial immediately, enable that option in the Calls page.
 - Paste a number or TEL link into the dialer, save favorites, or open the dialer from the tray or with Ctrl+Shift+D inside the app.
 - Return a call or compose an SMS from call history.
+- Start and stop call recording from the Windows call window. Sefirah saves one local stereo WAV per recording, with the microphone on the left and PC audio on the right. Find them under **Calls → Calling options → Open recordings folder**. Two-sided capture depends on the audio route and hardware.
 - Export or import general and paired-phone preferences from About.
 
 The Store badge below points to the original Sefirah release.

@@ -149,6 +149,29 @@ public sealed partial class CallsPage : Page
 
     private async void PasteNumber_Click(object sender, RoutedEventArgs e) => await PastePhoneNumberAsync();
 
+#if WINDOWS
+    private async void OpenRecordings_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var path = Sefirah.Platforms.Windows.Calling.CallRecording.RootFolder;
+            if (!Directory.Exists(path))
+            {
+                ViewModel.DialFeedback = "No call recordings yet.";
+                return;
+            }
+
+            var folder = await Windows.Storage.StorageFolder.GetFolderFromPathAsync(path);
+            if (!await Launcher.LaunchFolderAsync(folder))
+                ViewModel.DialFeedback = "Could not open the recordings folder.";
+        }
+        catch (Exception)
+        {
+            ViewModel.DialFeedback = "Could not open the recordings folder.";
+        }
+    }
+#endif
+
     private async void BluetoothSettings_Click(object sender, RoutedEventArgs e) =>
         await Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth"));
 

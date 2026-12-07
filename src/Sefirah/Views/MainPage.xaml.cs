@@ -11,8 +11,8 @@ public sealed partial class MainPage : Page
     public DevicesViewModel DevicesViewModel { get; }
     private readonly ISessionManager SessionManager = Ioc.Default.GetRequiredService<ISessionManager>();
 
-    // Left = inline expanded (open). Used at ≥1200 and at ≤360 so the pane fills the min window.
-    // LeftCompact = rail when closed, overlay when open.
+    // Wide windows can show the device pane next to the current page.
+    // Keep page content accessible in narrow windows by using a compact rail.
     private const double ExpandedPaneMinWidth = 1200;
     private bool IsInline => SideBar.PaneDisplayMode is NavigationViewPaneDisplayMode.Left;
 
@@ -38,10 +38,9 @@ public sealed partial class MainPage : Page
         UpdatePaneCustomHeight();
     }
 
-    // Auto cannot expand at both 360 and 1200, so PaneDisplayMode is set from width.
     private NavigationViewPaneDisplayMode NavigationMode(double width)
     {
-        if (width <= SideBar.OpenPaneLength || width >= ExpandedPaneMinWidth)
+        if (width >= ExpandedPaneMinWidth)
             return NavigationViewPaneDisplayMode.Left;
         return NavigationViewPaneDisplayMode.LeftCompact;
     }
@@ -182,6 +181,9 @@ public sealed partial class MainPage : Page
 
     public void OpenDialer(string? number = null)
     {
+        if (!IsInline && SideBar.IsPaneOpen)
+            SideBar.IsPaneOpen = false;
+
         NavigateToPage("Calls");
         if (ContentFrame.Content is not CallsPage)
             ContentFrame.Navigate(typeof(CallsPage));

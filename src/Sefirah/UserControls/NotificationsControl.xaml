@@ -10,6 +10,8 @@
 
     <UserControl.Resources>
         <ResourceDictionary>
+            <converters:CountToBooleanConverter x:Key="CountToBooleanConverter" />
+            <converters:CountToVisibilityConverter x:Key="EmptyCountToVisibilityConverter" Inverse="True" />
             <converters:EmptyObjectToVisibilityConverter x:Key="EmptyObjectToVisibilityConverter" />
             <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
             <converters:BooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" Inverse="True" />
@@ -45,9 +47,15 @@
                 Grid.Column="1"
                 Background="Transparent"
                 BorderBrush="Transparent"
+                IsEnabled="{x:Bind ViewModel.Notifications.Count, Mode=OneWay, Converter={StaticResource CountToBooleanConverter}}"
                 Command="{x:Bind ViewModel.ClearAllNotificationsCommand}"
                 Content="{helpers:ResourceString Name=NotificationsClearButton}" />
         </Grid>
+
+        <TextBlock Grid.Row="1" Margin="0,12,0,0"
+            Text="No notifications"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Visibility="{x:Bind ViewModel.Notifications.Count, Mode=OneWay, Converter={StaticResource EmptyCountToVisibilityConverter}}" />
 
         <ScrollViewer
             Grid.Row="1"

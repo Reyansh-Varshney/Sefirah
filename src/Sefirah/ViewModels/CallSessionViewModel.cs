@@ -1,6 +1,9 @@
 using Microsoft.UI.Dispatching;
 using Sefirah.Data.Models;
 using Windows.Storage.Streams;
+#if WINDOWS
+using Sefirah.Platforms.Windows.Calling;
+#endif
 
 namespace Sefirah.ViewModels;
 
@@ -51,6 +54,23 @@ public sealed partial class CallSessionViewModel : BaseViewModel, IDisposable
     [ObservableProperty]
     public partial bool IsMuteActive { get; set; }
 
+#if WINDOWS
+    private CallRecording? recording;
+    private bool savingRecording;
+
+    [ObservableProperty]
+    public partial bool CanRecord { get; set; }
+
+    [ObservableProperty]
+    public partial string RecordingButtonText { get; set; }
+
+    [ObservableProperty]
+    public partial string RecordingStatus { get; set; }
+
+    public bool IsRecording => recording is not null;
+
+#endif
+
     public CallSessionViewModel(IPhoneCall call, Contact callContact) : base()
     {
         PhoneCall = call;
@@ -62,6 +82,10 @@ public sealed partial class CallSessionViewModel : BaseViewModel, IDisposable
         AudioRouteButtonText = string.Empty;
         IsHoldActive = false;
         IsMuteActive = false;
+#if WINDOWS
+        RecordingButtonText = "Record";
+        RecordingStatus = string.Empty;
+#endif
 
         durationTimer = dispatcher.CreateTimer();
         durationTimer.Interval = TimeSpan.FromSeconds(1);
@@ -90,6 +114,10 @@ public sealed partial class CallSessionViewModel : BaseViewModel, IDisposable
         }
 
         StatusText = FormatCallDuration(DateTimeOffset.UtcNow - callStartedUtc.Value);
+#if WINDOWS
+        if (recording is not null)
+            RecordingStatus = $"Recording {FormatCallDuration(recording.Elapsed)}";
+#endif
     }
 
     private void RefreshStatus()
@@ -99,6 +127,9 @@ public sealed partial class CallSessionViewModel : BaseViewModel, IDisposable
             return;
         }
 
+#if WINDOWS
+        RefreshRecordingAvailability();
+#endif
         if (PhoneCall.Status is CallingPhoneCallStatus.Ended or CallingPhoneCallStatus.Lost)
         {
             StopDurationTimer();
@@ -121,6 +152,9 @@ public sealed partial class CallSessionViewModel : BaseViewModel, IDisposable
             return;
         }
 
+#if WINDOWS
+        RefreshRecordingAvailability();
+#endif
         AudioRouteButtonText = PhoneCall.AudioDevice switch
         {
             CallingPhoneCallAudioDevice.RemoteDevice => "CallAudioRouteToPc".GetLocalizedResource(),
@@ -137,8 +171,82 @@ public sealed partial class CallSessionViewModel : BaseViewModel, IDisposable
             return;
         }
 
+#if WINDOWS
+        RefreshRecordingAvailability();
+#endif
         IsMuteActive = PhoneCall.IsMuted;
     }
+
+#if WINDOWS
+    private void RefreshRecordingAvailability()
+    {
+        CanRecord = !disposed && !savingRecording && PhoneCall.Status is CallingPhoneCallStatus.Talking &&
+            PhoneCall.AudioDevice is CallingPhoneCallAudioDevice.LocalDevice && !PhoneCall.IsMuted;
+        if (!CanRecord)
+            StopRecording();
+    }
+
+    public void StartRecording()
+    {
+        RefreshRecordingAvailability();
+        if (!CanRecord || IsRecording) return;
+
+        try
+        {
+            CallRecording? started = null;
+            started = new CallRecording(error => dispatcher.TryEnqueue(() =>
+            {
+                if (ReferenceEquals(recording, started) && started is not null)
+                    StopRecording(error);
+            }));
+            recording = started;
+            RecordingButtonText = "Stop recording";
+            RecordingStatus = "Recording 0:00";
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn("Could not start call recording.", ex);
+            RecordingStatus = "Could not open the microphone or PC audio.";
+        }
+    }
+
+    public void StopRecording(Exception? error = null)
+    {
+        if (recording is not { } current) return;
+
+        recording = null;
+        savingRecording = true;
+        CanRecord = false;
+        RecordingButtonText = "Record";
+        RecordingStatus = "Saving recording…";
+        _ = SaveRecordingAsync(current, error);
+    }
+
+    private async Task SaveRecordingAsync(CallRecording current, Exception? error)
+    {
+        try
+        {
+            bool hasBothTracks = await current.StopAsync();
+            RecordingStatus = error is not null
+                ? "Audio capture stopped early. Check the saved recording."
+                : hasBothTracks
+                    ? "Recording saved"
+                    : "Recording saved. One audio channel may be silent.";
+            if (error is not null)
+                Logger.Warn("Call recording stopped early.", error);
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn("Could not finish call recording.", ex);
+            RecordingStatus = "Could not finish saving the recording.";
+        }
+        finally
+        {
+            savingRecording = false;
+            RefreshRecordingAvailability();
+        }
+    }
+#endif
 
     private void InitializeTimer()
     {
@@ -186,12 +294,18 @@ public sealed partial class CallSessionViewModel : BaseViewModel, IDisposable
     [RelayCommand]
     private async Task EndCallAsync()
     {
+#if WINDOWS
+        StopRecording();
+#endif
         await PhoneCall.EndAsync();
     }
 
     [RelayCommand]
     private async Task ToggleAudioRouteAsync()
     {
+#if WINDOWS
+        StopRecording();
+#endif
         var next = PhoneCall.AudioDevice is CallingPhoneCallAudioDevice.RemoteDevice
             ? CallingPhoneCallAudioDevice.LocalDevice
             : CallingPhoneCallAudioDevice.RemoteDevice;
@@ -202,6 +316,9 @@ public sealed partial class CallSessionViewModel : BaseViewModel, IDisposable
     [RelayCommand]
     private async Task ToggleHoldAsync()
     {
+#if WINDOWS
+        StopRecording();
+#endif
         if (!CanToggleHold)
         {
             return;
@@ -219,6 +336,9 @@ public sealed partial class CallSessionViewModel : BaseViewModel, IDisposable
     [RelayCommand]
     private async Task ToggleMuteAsync()
     {
+#if WINDOWS
+        StopRecording();
+#endif
         if (!CanToggleMute)
         {
             return;
@@ -241,6 +361,9 @@ public sealed partial class CallSessionViewModel : BaseViewModel, IDisposable
         }
 
         disposed = true;
+#if WINDOWS
+        StopRecording();
+#endif
         PhoneCall.StatusChanged -= OnCallStatusChanged;
         PhoneCall.AudioDeviceChanged -= OnCallAudioDeviceChanged;
         PhoneCall.IsMutedChanged -= OnCallIsMutedChanged;

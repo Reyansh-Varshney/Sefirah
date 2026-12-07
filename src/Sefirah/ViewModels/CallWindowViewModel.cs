@@ -22,7 +22,14 @@ public sealed partial class CallWindowViewModel : BaseViewModel, IDisposable
 
 
     [RelayCommand]
-    private Task SwapCallsAsync() => callFeature.SwapCallsAsync();
+    private Task SwapCallsAsync()
+    {
+#if WINDOWS
+        PrimaryCall?.StopRecording();
+        SecondaryCall?.StopRecording();
+#endif
+        return callFeature.SwapCallsAsync();
+    }
 
     public void Dispose()
     {

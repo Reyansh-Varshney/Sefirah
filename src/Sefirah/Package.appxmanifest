@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Package
     xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
     xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
@@ -26,7 +26,7 @@
     xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
     IgnorableNamespaces="uap rescap rescap5 uap3 uap13 desktop2 desktop3 desktop4 desktop6 desktop7 cloudfiles cloudfiles2 mp">
     
-        <Identity  Version="3.2.2.0" Name="Sefirah.LocalTel" Publisher="CN=Sefirah Local Tel"/>
+        <Identity  Version="3.2.6.0" Name="Sefirah.LocalTel" Publisher="CN=Sefirah Local Tel"/>
     
     <Properties >
         <DisplayName>Sefirah TEL</DisplayName>
