@@ -26,10 +26,10 @@
     xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
     IgnorableNamespaces="uap rescap rescap5 uap3 uap13 desktop2 desktop3 desktop4 desktop6 desktop7 cloudfiles cloudfiles2 mp">
     
-        <Identity  Version="3.2.6.0" Name="Sefirah.LocalTel" Publisher="CN=Sefirah Local Tel"/>
+        <Identity  Version="3.2.7.0" Name="Sefirah.LocalTel" Publisher="CN=Sefirah Local Tel"/>
     
     <Properties >
-        <DisplayName>Sefirah TEL</DisplayName>
+        <DisplayName>Sefirah</DisplayName>
         <PublisherDisplayName>Reyansh Varshney</PublisherDisplayName>
         <Logo>Assets\AppTiles\StoreLogo.png</Logo>
     </Properties >
@@ -47,7 +47,7 @@
         <Application Id="App"
             Executable="$targetnametoken$.exe"
             EntryPoint="$targetentrypoint$">
-            <uap:VisualElements  DisplayName="Sefirah TEL" Description="Connect and sync with your android devices." BackgroundColor="transparent"
+            <uap:VisualElements  DisplayName="Sefirah" Description="Connect and sync with your android devices." BackgroundColor="transparent"
 			  Square150x150Logo="Assets\AppTiles\Square150x150Logo.png"
 			  Square44x44Logo="Assets\AppTiles\Square44x44Logo.png">
                 <uap:DefaultTile Wide310x150Logo="Assets\AppTiles\Wide310x150Logo.png"  Square71x71Logo="Assets\AppTiles\SmallTile.png" Square310x310Logo="Assets\AppTiles\LargeTile.png">
@@ -62,12 +62,12 @@
             <Extensions>
                 <uap:Extension Category="windows.protocol">
                     <uap:Protocol Name="sefirah">
-                        <uap:DisplayName>Sefirah TEL</uap:DisplayName>
+                        <uap:DisplayName>Sefirah</uap:DisplayName>
                     </uap:Protocol>
                 </uap:Extension>
                 <uap:Extension Category="windows.protocol">
                     <uap:Protocol Name="tel">
-                        <uap:DisplayName>Sefirah TEL</uap:DisplayName>
+                        <uap:DisplayName>Sefirah</uap:DisplayName>
                     </uap:Protocol>
                 </uap:Extension>
                 <uap:Extension Category="windows.shareTarget">
@@ -82,7 +82,7 @@
                     <uap5:StartupTask
                     TaskId="8B5D3E3F-9B69-4E8A-A9F7-BFCA793B9AF0"
                     Enabled="false"
-                    DisplayName="Sefirah TEL" />
+                    DisplayName="Sefirah" />
                 </uap5:Extension>
                 <uap13:Extension Category="windows.phoneCallActivation" />
                 <cloudfiles:Extension Category="windows.cloudFiles">
@@ -105,7 +105,7 @@
                 </desktop:Extension>
                 <com:Extension Category="windows.comServer">
                     <com:ComServer>
-                        <com:ExeServer Executable="Sefirah.exe" DisplayName="Sefirah TEL" Arguments="----AppNotificationActivated:">
+                        <com:ExeServer Executable="Sefirah.exe" DisplayName="Sefirah" Arguments="----AppNotificationActivated:">
                             <com:Class Id="534ea049-3e99-4adb-b299-888b6c47e1f4" />
                         </com:ExeServer>
                         <com:ExeServer DisplayName="Sync Command Handler" Executable="$targetnametoken$.exe">

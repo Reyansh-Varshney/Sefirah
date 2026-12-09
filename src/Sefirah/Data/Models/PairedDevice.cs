@@ -95,6 +95,9 @@ public partial class PairedDevice : BaseRemoteDevice
                 OnPropertyChanged(nameof(IsConnectedOrConnecting));
                 RefreshAddressConnectionStates();
 
+                foreach (var session in RemotePlaybackSessions)
+                    session.SetPositionTrackingEnabled(IsConnected);
+
                 if (value.IsDisconnected)
                     IsPlayingSound = false;
             }
@@ -183,6 +186,15 @@ public partial class PairedDevice : BaseRemoteDevice
     public ObservableCollection<AdbDevice> ConnectedAdbDevices { get; set; } = [];
 
     public ObservableCollection<MediaSession> RemotePlaybackSessions { get; } = [];
+
+    internal void ClearRemotePlaybackSessions()
+    {
+        foreach (var session in RemotePlaybackSessions)
+            session.SetPositionTrackingEnabled(false);
+
+        RemotePlaybackSessions.Clear();
+        LastPlayingSession = null;
+    }
 
     private MediaSession? lastPlayingSession;
     public MediaSession? LastPlayingSession

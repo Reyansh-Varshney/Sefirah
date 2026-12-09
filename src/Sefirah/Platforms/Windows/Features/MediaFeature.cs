@@ -224,6 +224,9 @@ public class MediaFeature(
         {
             await dispatcher.EnqueueAsync(async () =>
             {
+                if (!deviceManager.PairedDevices.Any(d => d.IsConnected && d.DeviceSettings.MediaSessionSend))
+                    return;
+
                 var playbackSession = await GetPlaybackSessionAsync(session);
                 if (playbackSession is null || !activeSessions.ContainsKey(session.SourceAppUserModelId)) return;
 

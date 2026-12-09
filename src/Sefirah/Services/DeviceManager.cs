@@ -55,6 +55,7 @@ public partial class DeviceManager(
                 ActiveDevice = PairedDevices.FirstOrDefault(d => d != device);
 
             device.Wallpaper = null;
+            device.ClearRemotePlaybackSessions();
         });
 
         await App.MainWindow.DispatcherQueue.EnqueueAsync(

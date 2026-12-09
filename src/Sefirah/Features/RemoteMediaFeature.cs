@@ -12,12 +12,14 @@ public class RemoteMediaFeature : IRemoteMediaFeature
     public async Task HandleRemotePlaybackSessionAsync(PairedDevice device, PlaybackInfo session)
     {
         if (!device.DeviceSettings.MediaSessionReceive) return;
-        
+
         await sessionLock.WaitAsync();
         try
         {
             await App.MainWindow.DispatcherQueue.EnqueueAsync(async () =>
             {
+                if (!device.DeviceSettings.MediaSessionReceive) return;
+
                 switch (session.InfoType)
                 {
                     case PlaybackInfoType.PlaybackInfo:
@@ -45,17 +47,18 @@ public class RemoteMediaFeature : IRemoteMediaFeature
     {
         var mediaSession = device.RemotePlaybackSessions.FirstOrDefault(s => s.Source == session.Source);
             
-        if (mediaSession is not null)
-        {
-            await mediaSession.UpdateFrom(session);
-        }
-        else
-        {
-            mediaSession = new MediaSession();
-            await mediaSession.UpdateFrom(session);
-            device.RemotePlaybackSessions.Add(mediaSession);
-        }
+        var isNewSession = mediaSession is null;
+        mediaSession ??= new MediaSession();
+        await mediaSession.UpdateFrom(session);
 
+        if (!device.DeviceSettings.MediaSessionReceive ||
+            (!isNewSession && !device.RemotePlaybackSessions.Contains(mediaSession)))
+            return;
+
+        if (isNewSession)
+            device.RemotePlaybackSessions.Add(mediaSession);
+
+        mediaSession.SetPositionTrackingEnabled(device.IsConnected);
         if (device.LastPlayingSession is null || session.IsPlaying)
             device.LastPlayingSession = mediaSession;
     }
@@ -84,7 +87,15 @@ public class RemoteMediaFeature : IRemoteMediaFeature
     private static void HandleRemovedSession(PairedDevice device, PlaybackInfo session)
     {
         var sessionToRemove = device.RemotePlaybackSessions.FirstOrDefault(s => s.Source == session.Source);
-        if (sessionToRemove is not null)
-            device.RemotePlaybackSessions.Remove(sessionToRemove);
+        if (sessionToRemove is null)
+            return;
+
+        sessionToRemove.SetPositionTrackingEnabled(false);
+        device.RemotePlaybackSessions.Remove(sessionToRemove);
+        if (device.LastPlayingSession == sessionToRemove)
+        {
+            device.LastPlayingSession = device.RemotePlaybackSessions.FirstOrDefault(s => s.IsPlaying)
+                ?? device.RemotePlaybackSessions.FirstOrDefault();
+        }
     }
 }

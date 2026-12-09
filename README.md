@@ -1,6 +1,6 @@
-# Sefirah TEL
+# Sefirah
 
-Sefirah TEL brings Windows click-to-call, a redesigned call window, and local stereo call recording to Sefirah on Windows 11 ARM64. The fork works with the existing Sefirah Android companion. [Android companion](https://github.com/shrimqy/Sefirah-Android)
+Sefirah brings Windows click-to-call, a redesigned call window, and local stereo call recording to Sefirah on Windows 11 ARM64. The fork works with the existing Sefirah Android companion. [Android companion](https://github.com/shrimqy/Sefirah-Android)
 
 ## Features added in this fork
 
@@ -16,11 +16,13 @@ Sefirah TEL brings Windows click-to-call, a redesigned call window, and local st
 
 Version **3.2.6** adds audio headroom and smooths small capture timestamp jumps to reduce recording crackle. It also keeps the sidebar compact in narrow windows so the dialer stays visible, gives the fork a separate tray icon identity, and shows an empty state when there are no notifications.
 
+**3.2.7** stops media progress updates while playback is paused, has reached the end, or the device is disconnected. Windows also skips preparing media metadata and artwork when no connected device can receive it.
+
 ## Get started
 
-1. Install a signed Windows ARM64 build of Sefirah TEL and pair your phone using the Sefirah Android companion.
-2. Enable Bluetooth calling in Sefirah TEL. If the Store app is using the phone's calling line, exit it from its tray menu before setting up the fork.
-3. Open **Windows Settings → Apps → Default apps**, search for **TEL**, and select **Sefirah TEL**.
+1. Install a signed Windows ARM64 build of Sefirah and pair your phone using the Sefirah Android companion.
+2. Enable Bluetooth calling in Sefirah. If the Store app is using the phone's calling line, exit it from its tray menu before setting up the fork.
+3. Open **Windows Settings → Apps → Default apps**, search for **TEL**, and select **Sefirah**.
 4. Open a TEL link to preview the number, or open **Calls** to enter or paste a number directly.
 
 The fork installs alongside the Store app with its own Windows package identity and settings.

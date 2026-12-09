@@ -1,4 +1,3 @@
-using CommunityToolkit.WinUI;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Sefirah.Helpers;
 
@@ -6,6 +5,8 @@ namespace Sefirah.Data.Models;
 
 public partial class MediaSession : ObservableObject
 {
+    private bool isPositionTrackingEnabled;
+
     private readonly DispatcherTimer positionUpdateTimer = new()
     {
         Interval = TimeSpan.FromSeconds(1)
@@ -96,7 +97,30 @@ public partial class MediaSession : ObservableObject
     public MediaSession()
     {
         positionUpdateTimer.Tick += (s, e) => UpdatePosition();
-        positionUpdateTimer.Start();
+    }
+
+    internal void SetPositionTrackingEnabled(bool enabled)
+    {
+        isPositionTrackingEnabled = enabled;
+        RefreshPositionTimer();
+    }
+
+    partial void OnIsPlayingChanged(bool value) => RefreshPositionTimer();
+
+    partial void OnPositionChanged(double value) => RefreshPositionTimer();
+
+    partial void OnMaxSeekTimeChanged(double value) => RefreshPositionTimer();
+
+    private void RefreshPositionTimer()
+    {
+        var shouldRun = isPositionTrackingEnabled && IsPlaying && MaxSeekTime > 0 && Position < MaxSeekTime;
+        if (shouldRun == positionUpdateTimer.IsEnabled)
+            return;
+
+        if (shouldRun)
+            positionUpdateTimer.Start();
+        else
+            positionUpdateTimer.Stop();
     }
 
     public async Task UpdateFrom(PlaybackInfo session)
@@ -125,19 +149,9 @@ public partial class MediaSession : ObservableObject
         }
     }
 
-    public void UpdatePosition()
+    private void UpdatePosition()
     {
-        if (!IsPlaying) return;
-        if (MaxSeekTime <= 0) return;
-
-        var newPosition = Position + 1000.0;
-        if (newPosition >= MaxSeekTime)
-        {
-            newPosition = MaxSeekTime;
-            // Stop updating when we reach the end
-            return;
-        }
-
-        App.MainWindow.DispatcherQueue.EnqueueAsync(() => Position = newPosition);
+        if (positionUpdateTimer.IsEnabled)
+            Position = Math.Min(Position + positionUpdateTimer.Interval.TotalMilliseconds, MaxSeekTime);
     }
 }

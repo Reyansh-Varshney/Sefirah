@@ -600,7 +600,7 @@ public sealed partial class DeviceSettingsViewModel : BaseViewModel
                 DeviceSettings.MediaSessionReceive = value;
                 if (!value)
                 {
-                    Device.RemotePlaybackSessions.Clear();
+                    Device.ClearRemotePlaybackSessions();
                 }
                 OnPropertyChanged();
             }
