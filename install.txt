@@ -1,0 +1,85 @@
+# Sideload Sefirah on Windows 11 ARM64
+
+The custom manifest uses the identity `Sefirah.LocalTel` and publisher `CN=Sefirah Local Tel`. Windows assigns it separate app data. Keep the Store package installed. Exit its tray process before pairing the custom build so only one instance is using discovery ports and the Bluetooth calling line. Complete onboarding in the custom build and enable Bluetooth calling for your phone.
+
+## Back up the Store app
+
+Exit Sefirah from its tray menu so the database is closed. This PowerShell command backs up persistent data and settings and stops on a copy error.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$store = Get-AppxPackage -Name 'shrimqy.Seki-PhoneLink'
+if (!$store) { throw 'Store package not found in the current account.' }
+$src = Join-Path $env:LOCALAPPDATA "Packages\$($store.PackageFamilyName)"
+$backup = Join-Path ([Environment]::GetFolderPath('MyDocuments')) ("Sefirah-backup-" + (Get-Date -Format yyyyMMdd-HHmmss))
+New-Item -ItemType Directory -Path $backup | Out-Null
+Copy-Item -LiteralPath (Join-Path $src LocalState) -Destination $backup -Recurse -Force
+foreach ($dir in 'Settings','RoamingState','LocalCache') {
+    $path = Join-Path $src $dir
+    if (Test-Path -LiteralPath $path) { Copy-Item -LiteralPath $path -Destination $backup -Recurse -Force }
+}
+Get-ChildItem -LiteralPath $backup -Force
+```
+
+## Install
+
+From the folder containing the delivered MSIX and public certificate, use an administrator PowerShell for the certificate import. Compare the certificate thumbprint to the supplied signer thumbprint before trusting it.
+
+```powershell
+$cert = Get-PfxCertificate .\Sefirah.cer
+$cert | Format-List Subject,Thumbprint
+Import-Certificate -FilePath .\Sefirah.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
+```
+
+Then use a normal PowerShell as the Windows user who will make calls.
+
+```powershell
+$package = Get-Item .\Sefirah-3.2.7-arm64.msix
+$signature = Get-AuthenticodeSignature $package.FullName
+if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne (Get-PfxCertificate .\Sefirah.cer).Thumbprint) { throw 'Package signature verification failed.' }
+Add-AppxPackage -Path $package.FullName
+Get-AppxPackage Sefirah.LocalTel | Format-List Name,PackageFamilyName,Architecture,Version
+Start-Process 'ms-settings:defaultapps'
+```
+
+In **Settings → Apps → Default apps**, search for **TEL** under file or link types. Choose **Sefirah** and confirm. The association applies to the current Windows account. Other users can choose their own default.
+
+## Check calling
+
+First disconnect the phone, exit the custom app, and open a TEL link. Expect the app to open and explain the missing connection. Connect your phone, verify that dialing from the Calls page works, then open a TEL link for a number you intend to call. Repeat once with the app in the tray and once after exiting. By default, a valid TEL link opens a preview. Click Call to place the call. The Calling options menu can enable immediate dialing.
+
+## Record a call
+
+Route the active call to the PC and unmute it. With everyone's consent, click **Record** and confirm. The timer shows when recording is active. End the call or click **Stop recording** to finish. Moving the audio back to the phone, muting, holding, or switching calls also stops capture.
+
+Open **Calls → Calling options → Open recordings folder** to find one stereo WAV per recording. The left channel contains the microphone, and the right channel contains the PC communications output. The right channel can contain other sounds played through that same output. Verify both channels on a short test call before relying on recording.
+
+## Roll back
+
+Change the TEL default back in Settings, exit Sefirah and use `Get-AppxPackage Sefirah.LocalTel | Remove-AppxPackage` to remove the sideloaded package by its identity. Start the Store version and re-enable Bluetooth calling if needed. After removing the test package, you can remove its specific certificate from Local Computer → Trusted People using certlm.msc and the signer thumbprint.
+
+## Build environment
+
+The workspace-local ARM64 .NET SDK is 10.0.404. Windows SDK 10.0.26100.0 supplies ARM64 mrmsupport.dll and SignTool. Windows App SDK 2.5.1 restores through NuGet. The machine already has VS 2022 Build Tools and MSBuild. To install the missing system-wide SDK on another ARM64 setup, use the following command.
+
+```powershell
+winget install --id Microsoft.DotNet.SDK.10 --exact --architecture arm64
+```
+
+To reproduce the unsigned ARM64 build from this workspace, run the following PowerShell commands.
+
+```powershell
+$env:DOTNET_ROOT = (Resolve-Path .dotnet).Path
+$env:Path = "$env:DOTNET_ROOT;$env:Path"
+Push-Location .\Sefirah\src
+try {
+    dotnet build Sefirah/Sefirah.csproj -c Release -f net10.0-windows10.0.26100 -r win-arm64 -p:Platform=ARM64 -p:TargetFrameworks=net10.0-windows10.0.26100 -p:PublishProfile=win-arm64 -p:PublishTrimmed=false -p:GenerateAppxPackageOnBuild=true -p:AppxBundle=Never -p:AppxPackageSigningEnabled=false
+} finally { Pop-Location }
+```
+
+The signing key stays in the creating user's Personal certificate store. The delivered public certificate thumbprint is `F76E5674DF96877B6819241BB5AD8F83A44D0DE8`.
+
+
+
+
+

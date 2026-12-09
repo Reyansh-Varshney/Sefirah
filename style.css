@@ -1,0 +1,70 @@
+:root {
+  color-scheme: dark;
+  --ink: #f1f5ff;
+  --muted: #b6c6dd;
+  --accent: #8ce9fc;
+  --line: #294363;
+  --background: #071021;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  background: var(--background);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: .22em; }
+a:focus-visible { outline: 2px solid #f1f5ff; outline-offset: 5px; }
+h1, h2, h3, p { margin: 0; }
+p, li { line-height: 1.55; }
+.wrap { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
+.bar { display: flex; align-items: center; gap: 2rem; }
+.site-header, .site-footer { border-block-end: 1px solid var(--line); }
+.site-header .bar { min-height: 64px; }
+.brand { color: var(--ink); font-size: 1.6rem; font-weight: 800; letter-spacing: -.04em; text-decoration: none; }
+nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); }
+nav a, .version { color: var(--muted); text-decoration: none; }
+nav a:hover, .version:hover { color: var(--accent); }
+.site-header nav { border-inline-start: 1px solid var(--line); padding-inline-start: 2rem; }
+.version { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.hero { overflow: hidden; border-block-end: 1px solid var(--line); background: radial-gradient(ellipse at 78% 55%, #142d55, #071021 64%); }
+.hero-layout { position: relative; display: grid; grid-template-columns: 43% 57%; align-items: center; min-height: clamp(430px, 43vw, 560px); }
+.intro { z-index: 1; padding-block: 3rem; }
+h1 { font-size: clamp(3.25rem, 5.7vw, 5.4rem); line-height: .99; letter-spacing: -.077em; }
+h1 span { color: var(--accent); }
+.intro p:not(.platform) { max-width: 40ch; margin-block: 1.15rem 1.75rem; font-size: clamp(1rem, 1.5vw, 1.25rem); }
+.hero-image { display: block; width: 114%; height: auto; margin-inline-start: -7%; mask-image: radial-gradient(ellipse 69% 67% at 50% 53%, black 50%, transparent 86%); }
+.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: .75rem 1.25rem; border-radius: .55rem; background: #63ddf5; color: #041626; font-weight: 750; text-decoration: none; }
+.button:hover { background: #a6efff; }
+.platform { margin-block-start: .7rem; color: var(--muted); font-size: .9rem; }
+.features, .setup, .release { padding-block: clamp(2.75rem, 5vw, 4.5rem); }
+h2 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.05em; line-height: 1.08; }
+h3 { font-size: 1.28rem; line-height: 1.2; }
+.features h2 { text-align: center; margin-block-end: 1.65rem; }
+.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; }
+.feature-grid article { display: grid; justify-items: center; align-content: start; gap: .65rem; padding: 1.5rem; text-align: center; background: #0b1930; border: 1px solid var(--line); border-radius: .75rem; }
+.feature-icon { color: var(--accent); font-size: 2.35rem; line-height: 1; }
+.feature-grid p, .release p, .site-footer p { color: var(--muted); }
+.setup { background: #0d2342; border-block: 1px solid var(--line); }
+.setup h2 { margin-block-end: 1.6rem; }
+.setup-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
+.setup-grid article + article { padding-inline-start: 2rem; border-inline-start: 1px solid var(--line); }
+.setup-grid article:first-child { padding-inline-end: 2rem; }
+ol { padding-inline-start: 1.3rem; margin-block: .8rem 0; }
+li { padding-inline-start: .35rem; margin-block: .5rem; }
+li::marker { color: var(--accent); font-weight: 750; }
+.release { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; }
+.release p { max-width: 64ch; margin-block-start: .7rem; }
+.release-links { display: grid; justify-items: center; gap: .7rem; }
+.site-footer { border-block: 1px solid var(--line) 0; }
+.site-footer .bar { justify-content: space-between; padding-block: 1.35rem; }
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 36px); }
+  .bar { gap: 1rem; }
+  .site-header nav { padding-inline-start: 1rem; }
+  .hero-layout, .feature-grid, .setup-grid, .release { grid-template-columns: 1fr; }
+  .intro { padding-block: 3rem 0; }
+  .hero-image { width: 100%; margin: 0; }
+  .setup-grid article + article { border-inline-start: 0; padding: 1.4rem 0 0; margin-block-start: 1.4rem; border-block-start: 1px solid var(--line); }
+  .setup-grid article:first-child { padding-inline-end: 0; }
+  .release-links { justify-items: start; }
+  .site-footer .bar { flex-wrap: wrap; }
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sefirah for Windows 11 ARM64. Make Android calls from your PC, record locally, and stay in sync.">
+  <meta name="theme-color" content="#071021">
+  <title>Sefirah · Your phone, within reach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="./">Sefirah</a>
+      <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#setup">Setup</a></nav>
+      <a class="version" href="#release">3.2.7</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-layout">
+        <div class="intro">
+          <h1>Your phone,<br><span>within reach.</span></h1>
+          <p>Make and receive Android calls on your Windows PC. Open phone links, record calls locally, and keep your phone in sync.</p>
+          <a class="button" href="#release">Download for ARM64</a>
+          <p class="platform">Windows 11 ARM64 · Android companion required</p>
+        </div>
+        <img class="hero-image" src="devices.webp" alt="Illustration of a laptop and phone connected for calling" width="1536" height="1024" fetchpriority="high">
+      </div>
+    </section>
+    <section id="features" class="features wrap">
+      <h2>Calls from your desktop</h2>
+      <div class="feature-grid">
+        <article>
+          <span class="feature-icon" aria-hidden="true">☎</span>
+          <h3>Click to call</h3>
+          <p>Open a phone link to preview its number. Use the dialer, favorites, or recent calls to reach someone again.</p>
+        </article>
+        <article>
+          <span class="feature-icon" aria-hidden="true">▥</span>
+          <h3>Record locally</h3>
+          <p>Save calls as stereo WAV files on your PC, with the microphone and Windows call audio on separate channels.</p>
+        </article>
+        <article>
+          <span class="feature-icon" aria-hidden="true">⟳</span>
+          <h3>Stay in sync</h3>
+          <p>Pair with the Android companion to access messages, notifications, clipboard sharing, and media controls.</p>
+        </article>
+      </div>
+    </section>
+    <section id="setup" class="setup">
+      <div class="wrap">
+        <h2>Setup</h2>
+        <div class="setup-grid">
+          <article>
+            <h3>Upgrade an existing sideload</h3>
+            <ol>
+              <li>Choose <strong>Exit</strong> from Sefirah’s tray menu.</li>
+              <li>Open the signed 3.2.7 MSIX and select <strong>Update</strong>.</li>
+              <li>Reopen Sefirah and check your phone connection.</li>
+            </ol>
+          </article>
+          <article>
+            <h3>Install for the first time</h3>
+            <ol>
+              <li>Verify the signer and trust the public certificate using the <a href="install.txt">sideload guide</a>.</li>
+              <li>Install the MSIX and pair the <a href="https://github.com/shrimqy/Sefirah-Android">Android companion</a>. Enable Bluetooth calling.</li>
+              <li>In Windows <strong>Settings → Apps → Default apps</strong>, choose Sefirah for <code>TEL</code> links.</li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="release" class="wrap release">
+      <div>
+        <h2>Sefirah 3.2.7</h2>
+        <p>Media progress updates pause when playback stops updating or your device disconnects. Windows skips preparing artwork when no connected device can receive it.</p>
+      </div>
+      <div class="release-links">
+        <a class="button" href="https://github.com/Reyansh-Varshney/Sefirah/releases/download/v3.2.7/Sefirah-3.2.7-arm64.msix">Download MSIX</a>
+        <a href="https://github.com/Reyansh-Varshney/Sefirah/releases/tag/v3.2.7">Release files and checksums</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap bar">
+      <p><strong>Sefirah</strong> · A GPLv3 fork maintained by Reyansh Varshney.</p>
+      <nav aria-label="Project links">
+        <a href="https://github.com/Reyansh-Varshney/Sefirah">Source</a>
+        <a href="https://github.com/shrimqy/Sefirah">Upstream</a>
+        <a href="https://github.com/Reyansh-Varshney/Sefirah/blob/master/LICENSE">License</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
