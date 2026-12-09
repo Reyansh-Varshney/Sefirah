@@ -1,5 +1,7 @@
 # Sefirah
 
+[Website](https://sefirah-app.vercel.app/)
+
 Sefirah brings Windows click-to-call, a redesigned call window, and local stereo call recording to Sefirah on Windows 11 ARM64. The fork works with the existing Sefirah Android companion. [Android companion](https://github.com/shrimqy/Sefirah-Android)
 
 ## Features added in this fork
